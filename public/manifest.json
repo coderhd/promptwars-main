@@ -1,0 +1,25 @@
+{
+	"name": "Dhyana Exam Wellness Tracker",
+	"short_name": "Dhyana",
+	"description": "AI mental wellness tracker for competitive exam students.",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#fafaf9",
+	"theme_color": "#1b4332",
+	"orientation": "portrait",
+	"scope": "/",
+	"icons": [
+		{
+			"src": "/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png",
+			"purpose": "any maskable"
+		},
+		{
+			"src": "/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any maskable"
+		}
+	]
+}
