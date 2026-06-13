@@ -62,7 +62,9 @@ export default function Layout ({
 		exam: 'JEE',
 		studyHoursPerDay: 8,
 	})
-	const [prevProfile, setPrevProfile] = useState<UserProfile | null>(null)
+	const [prevProfile, setPrevProfile] = useState<
+		UserProfile | null | undefined
+	>(undefined)
 
 	if (profile !== prevProfile) {
 		setPrevProfile(profile)
