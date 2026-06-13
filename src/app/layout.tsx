@@ -25,6 +25,27 @@ export default function RootLayout ({
 }: Readonly<{
 	children: React.ReactNode
 }>) {
+	const initScript = `
+		(function () {
+			try {
+				const theme = localStorage.getItem('dhyana_theme') || 'system'
+				const systemDark = window.matchMedia(
+					'(prefers-color-scheme: dark)'
+				).matches
+				const isDark =
+					theme === 'dark' ||
+					(theme === 'system' && systemDark)
+				if (isDark) {
+					document.documentElement.classList.add('dark')
+					document.documentElement.style.colorScheme = 'dark'
+				} else {
+					document.documentElement.classList.remove('dark')
+					document.documentElement.style.colorScheme = 'light'
+				}
+			} catch (e) {}
+		})()
+	`
+
 	return (
 		<html
 			lang='en'
@@ -35,22 +56,7 @@ export default function RootLayout ({
 				<meta name='color-scheme' content='light dark' />
 				<script
 					dangerouslySetInnerHTML={{
-						__html: `
-							(function() {
-								try {
-									const theme = localStorage.getItem('dhyana_theme') || 'system';
-									const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-									const isDark = theme === 'dark' || (theme === 'system' && systemDark);
-									if (isDark) {
-										document.documentElement.classList.add('dark');
-										document.documentElement.style.colorScheme = 'dark';
-									} else {
-										document.documentElement.classList.remove('dark');
-										document.documentElement.style.colorScheme = 'light';
-									}
-								} catch (e) {}
-							})()
-						`,
+						__html: initScript,
 					}}
 				/>
 			</head>

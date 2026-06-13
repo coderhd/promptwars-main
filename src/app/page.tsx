@@ -17,7 +17,9 @@ import {
 	saveChatMessages,
 } from '../lib/storage'
 
-export default function Home() {
+const generateId = () => Math.random().toString(36).substring(7)
+
+export default function Home () {
 	const [currentTab, setCurrentTab] = useState('dashboard')
 	const [profile, setProfile] = useState<UserProfile | null>(null)
 	const [entries, setEntries] = useState<JournalEntry[]>([])
@@ -25,20 +27,38 @@ export default function Home() {
 	const [isMounted, setIsMounted] = useState(false)
 
 	useEffect(() => {
-		setProfile(getUserProfile())
-		setEntries(getJournalEntries())
-		setMessages(getChatMessages())
-		setIsMounted(true)
+		setTimeout(() => {
+			setProfile(getUserProfile())
+			setEntries(getJournalEntries())
+			setMessages(getChatMessages())
+			setIsMounted(true)
+		}, 0)
 
 		if ('serviceWorker' in navigator) {
-			navigator.serviceWorker
-				.register('/sw.js')
-				.catch((err) => {
-					console.error(
-						'Service Worker registration failed:',
-						err
-					)
-				})
+			if (process.env.NODE_ENV === 'production') {
+				navigator.serviceWorker
+					.register('/sw.js')
+					.catch((err) => {
+						console.error(
+							'Service Worker registration failed:',
+							err
+						)
+					})
+			} else {
+				navigator.serviceWorker
+					.getRegistrations()
+					.then((regs) => {
+						for (const reg of regs) {
+							reg.unregister()
+						}
+					})
+					.catch((err) => {
+						console.error(
+							'Unregister failed:',
+							err
+						)
+					})
+			}
 		}
 	}, [])
 
@@ -53,13 +73,22 @@ export default function Home() {
 		saveJournalEntries(updated)
 
 		// Contextual AI Companion Integration
-		// If stress level is high, send an auto-triggered empathetic companion warning
+		// If stress level is high, send auto-triggered companion warning
 		if (newEntry.analysis && newEntry.analysis.stressLevel >= 7) {
-			const promptTip = newEntry.analysis.recommendations[0] || 'Take a quick breath reset.'
+			const promptTip =
+				newEntry.analysis.recommendations[0] ||
+				'Take a quick breath reset.'
+			const textVal =
+				'Dhyana Check-in: Hey, I noticed your stress level ' +
+				`is hitting a spicy ${newEntry.analysis.stressLevel}/10. ` +
+				'Please step away from the study materials, try our ' +
+				'Breathing Reset, or vent to me here before you pull ' +
+				`your hair out. Remember: ‘${promptTip}’`
+
 			const companionTriggerMsg: ChatMessage = {
-				id: Math.random().toString(36).substring(7),
+				id: generateId(),
 				sender: 'bot',
-				text: `Dhyana Check-in: Hey, I noticed your stress level is hitting a spicy ${newEntry.analysis.stressLevel}/10. Please step away from the study materials, try our Breathing Reset, or vent to me here before you pull your hair out. Remember: "${promptTip}"`,
+				text: textVal,
 				timestamp: new Date().toISOString(),
 			}
 			const updatedChats = [...messages, companionTriggerMsg]
@@ -84,11 +113,20 @@ export default function Home() {
 		})
 	}
 
-	// Avoid server-side mismatches during hydration
 	if (!isMounted) {
 		return (
-			<div className='min-h-screen flex items-center justify-center bg-background text-foreground'>
-				<div className='text-xs font-semibold uppercase tracking-widest text-muted-foreground animate-pulse'>
+			<div
+				className={
+					'min-h-screen flex items-center justify-center ' +
+					'bg-background text-foreground'
+				}
+			>
+				<div
+					className={
+						'text-xs font-semibold uppercase tracking-widest ' +
+						'text-muted-foreground animate-pulse'
+					}
+				>
 					Loading Dhyana...
 				</div>
 			</div>
@@ -103,7 +141,11 @@ export default function Home() {
 			onProfileUpdate={handleProfileUpdate}
 		>
 			{currentTab === 'dashboard' && (
-				<StressDashboard entries={entries} onNavigate={setCurrentTab} />
+				<StressDashboard
+					entries={entries}
+					profile={profile}
+					onNavigate={setCurrentTab}
+				/>
 			)}
 			{currentTab === 'journal' && (
 				<JournalEditor onSave={handleSaveEntry} />

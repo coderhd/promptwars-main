@@ -17,6 +17,8 @@ const QUICK_ACTIONS = [
 	'How can I study without feeling constantly overwhelmed?',
 ]
 
+const generateId = () => Math.random().toString(36).substring(7)
+
 const parseItalics = (text: string): React.ReactNode[] => {
 	const parts: React.ReactNode[] = []
 	const italicSplit = text.split('*')
@@ -87,7 +89,7 @@ export default function ChatCompanion ({
 
 		setError(null)
 		const userMsg: ChatMessage = {
-			id: Math.random().toString(36).substring(7),
+			id: generateId(),
 			sender: 'user',
 			text: textToSend,
 			timestamp: new Date().toISOString(),
@@ -111,7 +113,7 @@ export default function ChatCompanion ({
 			const data = await res.json()
 			if (res.ok && data.reply) {
 				const botMsg: ChatMessage = {
-					id: Math.random().toString(36).substring(7),
+					id: generateId(),
 					sender: 'bot',
 					text: data.reply,
 					timestamp: new Date().toISOString(),
@@ -120,7 +122,7 @@ export default function ChatCompanion ({
 			} else {
 				setError(data.error || 'Failed to get companion response.')
 			}
-		} catch (err) {
+		} catch {
 			setError('A network error occurred. Please try again.')
 		} finally {
 			setIsLoading(false)
@@ -128,39 +130,69 @@ export default function ChatCompanion ({
 	}
 
 	return (
-		<div className='max-w-3xl mx-auto flex flex-col h-[calc(100vh-120px)] border border-border bg-surface rounded-lg overflow-hidden'>
+		<div
+			className={
+				'max-w-3xl mx-auto flex flex-col h-[calc(100vh-120px)] ' +
+				'border border-border bg-surface rounded-lg overflow-hidden'
+			}
+		>
 			{/* Chat Header */}
-			<div className='px-6 py-4 border-b border-border flex items-center justify-between bg-primary/5'>
+			<div
+				className={
+					'px-6 py-4 border-b border-border flex items-center ' +
+					'justify-between bg-primary/5'
+				}
+			>
 				<div className='flex items-center space-x-3'>
-					<div className='bg-primary text-primary-foreground p-1.5 rounded-full'>
+					<div
+						className={
+							'bg-primary text-primary-foreground p-1.5 ' +
+							'rounded-full'
+						}
+					>
 						<Sparkles className='h-4 w-4' aria-hidden='true' />
 					</div>
 					<div>
 						<h2 className='text-sm font-bold tracking-tight'>
 							Chat with Dhyana
 						</h2>
-						<span className='text-[10px] text-muted-foreground block -mt-0.5'>
+						<span
+							className={
+								'text-[10px] text-muted-foreground block ' +
+								'-mt-0.5'
+							}
+						>
 							Your Empathetic Digital Companion • Always Available
 						</span>
 					</div>
 				</div>
-				<span className='text-[10px] bg-primary/10 border border-primary/20 text-primary px-2 py-0.5 rounded font-semibold'>
-					Free Therapist
+				<span
+					className={
+						'text-[10px] bg-primary/10 border border-primary/20 ' +
+						'text-primary px-2 py-0.5 rounded font-semibold'
+					}
+				>
+					Wellness Agent
 				</span>
 			</div>
 
 			{/* Chat Area */}
 			<div
-				className='flex-1 p-6 overflow-y-auto space-y-4 bg-background/50'
+				className={
+					'flex-1 p-6 overflow-y-auto space-y-4 ' +
+					'bg-background/50'
+				}
 				aria-label='Chat message history'
 			>
 				{messages.length === 0 ? (
 					/* Initial Empty Message */
 					<div className='text-center py-10 max-w-sm mx-auto space-y-3'>
 						<p className='text-xs text-muted-foreground leading-relaxed'>
-							Hey there! I am Dhyana, your study wellness companion. If you are
-							feeling stressed, burned out, or need study motivation, I am
-							here to listen. (Dislike organic chemistry? Me too. Let's talk.)
+							{'Hey there! I am Dhyana, your study wellness ' +
+								'companion. If you are feeling stressed, ' +
+								'burned out, or need study motivation, I am ' +
+								'here to listen. (Dislike organic chemistry? ' +
+								"Me too. Let's talk.)"}
 						</p>
 						<p className='text-[10px] text-muted-foreground italic'>
 							Try tapping one of the quick options below to start!
@@ -178,11 +210,15 @@ export default function ChatCompanion ({
 								}`}
 							>
 								<div
-									className={`max-w-[85%] px-4 py-3 rounded-lg text-xs leading-relaxed border ${
-										isUser
-											? 'bg-primary text-primary-foreground border-primary/30'
-											: 'bg-surface text-foreground border-border'
-									}`}
+									className={
+										'max-w-[85%] px-4 py-3 rounded-lg text-xs ' +
+										'leading-relaxed border ' +
+										(isUser
+											? 'bg-primary text-primary-foreground ' +
+												'border-primary/30'
+											: 'bg-surface text-foreground ' +
+												'border-border')
+									}
 								>
 									{parseMarkdown(msg.text)}
 								</div>
@@ -192,8 +228,14 @@ export default function ChatCompanion ({
 				)}
 
 				{isLoading && (
-					<div className='flex justify-start'>
-						<div className='bg-surface text-muted-foreground border border-border px-4 py-3 rounded-lg text-xs flex items-center space-x-2'>
+					<div className='flex justify-start' aria-live='polite'>
+						<div
+							className={
+								'bg-surface text-muted-foreground border ' +
+								'border-border px-4 py-3 rounded-lg text-xs ' +
+								'flex items-center space-x-2'
+							}
+						>
 							<Loader2 className='h-3 w-3 animate-spin text-primary' />
 							<span>Dhyana is consulting the AI sages...</span>
 						</div>
@@ -203,7 +245,11 @@ export default function ChatCompanion ({
 				{error && (
 					<div className='flex justify-center'>
 						<div
-							className='flex items-center space-x-2 text-red-500 bg-red-500/10 p-3 rounded-md text-xs border border-red-500/20'
+							className={
+								'flex items-center space-x-2 text-red-500 ' +
+								'bg-red-500/10 p-3 rounded-md text-xs ' +
+								'border border-red-500/20'
+							}
 							role='alert'
 						>
 							<AlertCircle className='h-4 w-4 shrink-0' />
@@ -217,19 +263,27 @@ export default function ChatCompanion ({
 			{/* Bottom Input Area */}
 			<div className='p-4 border-t border-border bg-surface space-y-4'>
 				{/* Quick Actions List */}
-				<div className='flex flex-wrap gap-2' role='list' aria-label='Quick chat options'>
+				<ul
+					className='flex flex-wrap gap-2 list-none'
+					aria-label='Quick chat options'
+				>
 					{QUICK_ACTIONS.map((action, idx) => (
-						<button
-							key={idx}
-							role='listitem'
-							onClick={() => handleSend(action)}
-							disabled={isLoading}
-							className='px-2.5 py-1.5 border border-border hover:border-primary text-[10px] font-medium rounded-md bg-background hover:bg-primary/5 transition-all text-left'
-						>
-							{action}
-						</button>
+						<li key={idx}>
+							<button
+								onClick={() => handleSend(action)}
+								disabled={isLoading}
+								className={
+									'px-2.5 py-1.5 border border-border ' +
+									'hover:border-primary text-[10px] font-medium ' +
+									'rounded-md bg-background hover:bg-primary/5 ' +
+									'transition-all text-left'
+								}
+							>
+								{action}
+							</button>
+						</li>
 					))}
-				</div>
+				</ul>
 
 				{/* Chat Form */}
 				<form
@@ -243,15 +297,28 @@ export default function ChatCompanion ({
 						type='text'
 						value={userInput}
 						onChange={(e) => setUserInput(e.target.value)}
-						placeholder='Share your study worries, mock test horror stories, or overthinking logs...'
+						placeholder={
+							'Share your study worries, mock test ' +
+							'horror stories, or overthinking logs...'
+						}
 						disabled={isLoading}
-						className='flex-1 px-4 py-2.5 bg-background border border-border rounded-md text-xs focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none'
+						className={
+							'flex-1 px-4 py-2.5 bg-background border ' +
+							'border-border rounded-md text-xs ' +
+							'focus:border-primary focus:ring-1 ' +
+							'focus:ring-primary focus:outline-none'
+						}
 						aria-label='Chat message input'
 					/>
 					<button
 						type='submit'
 						disabled={isLoading || !userInput.trim()}
-						className='p-2.5 bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground rounded-md transition-colors'
+						className={
+							'p-2.5 bg-primary text-primary-foreground ' +
+							'hover:bg-primary-hover disabled:bg-muted ' +
+							'disabled:text-muted-foreground rounded-md ' +
+							'transition-colors'
+						}
 						aria-label='Send message'
 					>
 						<Send className='h-4 w-4' aria-hidden='true' />
@@ -259,11 +326,16 @@ export default function ChatCompanion ({
 				</form>
 
 				{/* Professional Medical Disclaimer */}
-				<p className='text-[9px] text-muted-foreground text-center leading-normal'>
-					Dhyana is designed to support well-being during exam prep. It is not
-					a clinical diagnostic tool. If you are facing severe mental distress,
-					please consult a qualified counselor (or at least close the textbooks
-					for today).
+				<p
+					className={
+						'text-[9px] text-muted-foreground text-center ' +
+						'leading-normal'
+					}
+				>
+					Dhyana is designed to support well-being during exam prep.
+					It is not a clinical diagnostic tool. If you are facing
+					severe mental distress, please consult a qualified
+					counselor.
 				</p>
 			</div>
 		</div>

@@ -1,6 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, Mock } from 'vitest'
 import JournalEditor from '../components/journal-editor'
 
 describe('JournalEditor Component', () => {
@@ -17,7 +17,9 @@ describe('JournalEditor Component', () => {
 		expect(
 			screen.getByText('Daily Journal & Mood Check-in')
 		).toBeInTheDocument()
-		expect(screen.getByRole('radio', { name: /Calm/i })).toBeInTheDocument()
+		expect(
+			screen.getByRole('radio', { name: /Calm/i })
+		).toBeInTheDocument()
 		expect(screen.getByRole('textbox')).toBeInTheDocument()
 	})
 
@@ -32,7 +34,7 @@ describe('JournalEditor Component', () => {
 			},
 		}
 
-		;(global.fetch as any).mockResolvedValueOnce({
+		;(global.fetch as unknown as Mock).mockResolvedValueOnce({
 			ok: true,
 			json: async () => mockResponse,
 		})
@@ -42,7 +44,11 @@ describe('JournalEditor Component', () => {
 		// Type in journal textarea
 		const textarea = screen.getByRole('textbox')
 		fireEvent.change(textarea, {
-			target: { value: 'Feeling slightly worried about JEE physics mock test today.' },
+			target: {
+				value:
+					'Feeling slightly worried about JEE physics mock ' +
+					'test today.',
+			},
 		})
 
 		// Select Anxious mood
@@ -58,7 +64,10 @@ describe('JournalEditor Component', () => {
 
 		// Wait for mock fetch response and save callbacks
 		await waitFor(() => {
-			expect(global.fetch).toHaveBeenCalledWith('/api/gemini', expect.any(Object))
+			expect(global.fetch).toHaveBeenCalledWith(
+				'/api/gemini',
+				expect.any(Object)
+			)
 			expect(mockOnSave).toHaveBeenCalled()
 		})
 

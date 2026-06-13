@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import Image from 'next/image'
 import {
 	LayoutDashboard,
@@ -26,6 +26,25 @@ interface LayoutProps {
 	children: React.ReactNode
 }
 
+const getPersonalizedRole = (exam: UserProfile['exam']) => {
+	switch (exam) {
+		case 'JEE':
+			return 'JEE Crusader'
+		case 'NEET':
+			return 'NEET Warrior'
+		case 'UPSC':
+			return 'UPSC Conqueror'
+		case 'GATE':
+			return 'GATE Scholar'
+		case 'CAT':
+			return 'CAT Mastermind'
+		case 'Board Exams':
+			return 'Board Candidate'
+		default:
+			return 'Wellness Champion'
+	}
+}
+
 export default function Layout ({
 	currentTab,
 	onTabChange,
@@ -35,7 +54,7 @@ export default function Layout ({
 }: LayoutProps) {
 	const [themeMode, setThemeMode] = useState<
 		'light' | 'dark' | 'system'
-	>('system')
+	>(() => getTheme())
 	const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 	const [formData, setFormData] = useState<UserProfile>({
@@ -43,22 +62,22 @@ export default function Layout ({
 		exam: 'JEE',
 		studyHoursPerDay: 8,
 	})
+	const [prevProfile, setPrevProfile] = useState<UserProfile | null>(null)
 
-	useEffect(() => {
-		setThemeMode(getTheme())
-	}, [])
-
-	useEffect(() => {
+	if (profile !== prevProfile) {
+		setPrevProfile(profile)
 		if (profile) {
 			setFormData(profile)
 		} else {
 			setIsProfileModalOpen(true)
 		}
-	}, [profile])
+	}
 
 	const handleThemeToggle = () => {
 		let nextTheme: 'light' | 'dark' | 'system' = 'system'
-		const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+		const systemDark = window.matchMedia(
+			'(prefers-color-scheme: dark)'
+		).matches
 
 		if (themeMode === 'system') {
 			nextTheme = systemDark ? 'light' : 'dark'
@@ -72,7 +91,8 @@ export default function Layout ({
 		const isDark =
 			nextTheme === 'dark' ||
 			(nextTheme === 'system' &&
-				window.matchMedia('(prefers-color-scheme: dark)').matches)
+				window.matchMedia('(prefers-color-scheme: dark)')
+					.matches)
 
 		if (isDark) {
 			document.documentElement.classList.add('dark')
@@ -101,7 +121,12 @@ export default function Layout ({
 	]
 
 	return (
-		<div className='min-h-screen flex flex-col md:flex-row bg-background text-foreground'>
+		<div
+			className={
+				'min-h-screen flex flex-col md:flex-row bg-background ' +
+				'text-foreground'
+			}
+		>
 			{/* Navigation Sidebar */}
 			<aside
 				className={
@@ -131,7 +156,12 @@ export default function Layout ({
 							<span className='font-bold text-lg tracking-wide block'>
 								Dhyana
 							</span>
-							<span className='text-[10px] text-muted-foreground block -mt-1'>
+							<span
+								className={
+									'text-[10px] text-muted-foreground ' +
+									'block -mt-1'
+								}
+							>
 								Exam Wellness Companion
 							</span>
 						</div>
@@ -207,7 +237,12 @@ export default function Layout ({
 					</nav>
 
 					{/* User and Theme Section */}
-					<div className='mt-6 md:mt-8 pt-4 border-t border-border space-y-3'>
+					<div
+						className={
+							'mt-6 md:mt-8 pt-4 border-t border-border ' +
+							'space-y-3'
+						}
+					>
 						{/* Profile Trigger */}
 						{profile && (
 							<button
@@ -227,7 +262,7 @@ export default function Layout ({
 								</div>
 								<div className='truncate'>
 									<span className='font-medium block text-xs truncate'>
-										{profile.name} (Legend)
+										{profile.name} ({getPersonalizedRole(profile.exam)})
 									</span>
 									<span className='text-[10px] text-muted-foreground block truncate'>
 										Exam: {profile.exam}
@@ -266,7 +301,12 @@ export default function Layout ({
 									</>
 								)}
 							</span>
-							<span className='text-[10px] text-muted-foreground uppercase tracking-wider'>
+							<span
+								className={
+									'text-[10px] text-muted-foreground ' +
+									'uppercase tracking-wider'
+								}
+							>
 								Toggle
 							</span>
 						</button>
@@ -286,12 +326,20 @@ export default function Layout ({
 			{/* Profile Settings Modal */}
 			{isProfileModalOpen && (
 				<div
-					className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4'
+					className={
+						'fixed inset-0 z-50 flex items-center ' +
+						'justify-center bg-black/60 backdrop-blur-xs p-4'
+					}
 					role='dialog'
 					aria-modal='true'
 					aria-labelledby='profile-modal-title'
 				>
-					<div className='bg-surface border border-border max-w-md w-full rounded-lg p-6 shadow-xl'>
+					<div
+						className={
+							'bg-surface border border-border max-w-md ' +
+							'w-full rounded-lg p-6 shadow-xl'
+						}
+					>
 						<h2
 							id='profile-modal-title'
 							className='text-xl font-bold tracking-tight mb-2'
@@ -307,7 +355,10 @@ export default function Layout ({
 							<div>
 								<label
 									htmlFor='student-name'
-									className='block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5'
+									className={
+										'block text-xs font-semibold uppercase ' +
+										'tracking-wider text-muted-foreground mb-1.5'
+									}
 								>
 									Your Name
 								</label>
@@ -320,16 +371,24 @@ export default function Layout ({
 										setFormData({ ...formData, name: e.target.value })
 									}
 									placeholder='Enter your name'
-									className='w-full px-3 py-2 bg-background border border-border rounded-md text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none'
+									className={
+										'w-full px-3 py-2 bg-background border ' +
+										'border-border rounded-md text-sm ' +
+										'focus:border-primary focus:ring-1 ' +
+										'focus:ring-primary focus:outline-none'
+									}
 								/>
 							</div>
 
 							<div>
 								<label
 									htmlFor='target-exam'
-									className='block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5'
+									className={
+										'block text-xs font-semibold uppercase ' +
+										'tracking-wider text-muted-foreground mb-1.5'
+									}
 								>
-									Target Exam (Your Final Boss)
+									Target Exam
 								</label>
 								<select
 									id='target-exam'
@@ -337,17 +396,22 @@ export default function Layout ({
 									onChange={(e) =>
 										setFormData({
 											...formData,
-											exam: e.target.value as any,
+											exam: e.target.value as UserProfile['exam'],
 										})
 									}
-									className='w-full px-3 py-2 bg-background border border-border rounded-md text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none'
+									className={
+										'w-full px-3 py-2 bg-background border ' +
+										'border-border rounded-md text-sm ' +
+										'focus:border-primary focus:ring-1 ' +
+										'focus:ring-primary focus:outline-none'
+									}
 								>
-									<option value='JEE'>JEE (Engineering Boss)</option>
-									<option value='NEET'>NEET (Medical Boss)</option>
-									<option value='UPSC'>UPSC (Civils Mega Boss)</option>
-									<option value='GATE'>GATE (Technical Boss)</option>
-									<option value='CAT'>CAT (Business Boss)</option>
-									<option value='Board Exams'>Board Exams (Mini Boss)</option>
+									<option value='JEE'>JEE (Engineering)</option>
+									<option value='NEET'>NEET (Medical)</option>
+									<option value='UPSC'>UPSC (Civil Services)</option>
+									<option value='GATE'>GATE (Technical)</option>
+									<option value='CAT'>CAT (Business)</option>
+									<option value='Board Exams'>Board Exams</option>
 									<option value='Other'>Other Competitive Exam</option>
 								</select>
 							</div>
@@ -355,9 +419,14 @@ export default function Layout ({
 							<div>
 								<label
 									htmlFor='study-hours'
-									className='block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5'
+									className={
+										'block text-xs font-semibold uppercase ' +
+										'tracking-wider text-muted-foreground ' +
+										'mb-1.5'
+									}
 								>
-									Avg. Study Hours Per Day (Be honest, wall-staring doesn't count)
+									{'Avg. Study Hours Per Day ' +
+										'(Be honest, wall-staring doesn\'t count)'}
 								</label>
 								<input
 									id='study-hours'
@@ -372,7 +441,12 @@ export default function Layout ({
 											studyHoursPerDay: parseInt(e.target.value) || 8,
 										})
 									}
-									className='w-full px-3 py-2 bg-background border border-border rounded-md text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none'
+									className={
+										'w-full px-3 py-2 bg-background border ' +
+										'border-border rounded-md text-sm ' +
+										'focus:border-primary focus:ring-1 ' +
+										'focus:ring-primary focus:outline-none'
+									}
 								/>
 							</div>
 
@@ -381,14 +455,22 @@ export default function Layout ({
 									<button
 										type='button'
 										onClick={() => setIsProfileModalOpen(false)}
-										className='px-4 py-2 border border-border rounded-md text-xs font-medium hover:bg-background'
+										className={
+											'px-4 py-2 border border-border ' +
+											'rounded-md text-xs font-medium ' +
+											'hover:bg-background'
+										}
 									>
 										Cancel
 									</button>
 								)}
 								<button
 									type='submit'
-									className='px-4 py-2 bg-primary text-primary-foreground hover:bg-primary-hover rounded-md text-xs font-semibold transition-colors'
+									className={
+										'px-4 py-2 bg-primary text-primary-foreground ' +
+										'hover:bg-primary-hover rounded-md text-xs ' +
+										'font-semibold transition-colors'
+									}
 								>
 									Confirm Survival Details
 								</button>
