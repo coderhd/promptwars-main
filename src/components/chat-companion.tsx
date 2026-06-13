@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import { Send, AlertCircle, Loader2, Sparkles } from 'lucide-react'
-import { ChatMessage } from '../types'
+import { ChatMessage, generateId } from '../types'
 
 interface ChatCompanionProps {
 	messages: ChatMessage[]
@@ -16,8 +16,6 @@ const QUICK_ACTIONS = [
 	'Tips to avoid falling into a YouTube study spiral?',
 	'How can I study without feeling constantly overwhelmed?',
 ]
-
-const generateId = () => Math.random().toString(36).substring(7)
 
 const parseItalics = (text: string): React.ReactNode[] => {
 	const parts: React.ReactNode[] = []

@@ -2,20 +2,17 @@
 
 import React, { useState } from 'react'
 import { Sparkles, AlertCircle, Check, Loader2 } from 'lucide-react'
-import { MoodType, JournalEntry, AnalysisReport } from '../types'
+import {
+	MoodType,
+	JournalEntry,
+	AnalysisReport,
+	MOODS,
+	generateId,
+} from '../types'
 
 interface JournalEditorProps {
 	onSave: (entry: JournalEntry) => void
 }
-
-const MOODS: { type: MoodType; emoji: string; label: string }[] = [
-	{ type: 'joyful', emoji: '😊', label: 'Joyful' },
-	{ type: 'calm', emoji: '😌', label: 'Calm' },
-	{ type: 'anxious', emoji: '😰', label: 'Anxious' },
-	{ type: 'tired', emoji: '🥱', label: 'Tired' },
-	{ type: 'stressed', emoji: '🤯', label: 'Stressed' },
-	{ type: 'burnout', emoji: '🚨', label: 'Burnout' },
-]
 
 const WRITING_PROMPTS = [
 	'How did today\'s mock test go, and on a scale of 1 to ' +
@@ -26,8 +23,6 @@ const WRITING_PROMPTS = [
 	'Did you study for 8 hours, or did you just stare at a page of ' +
 		'formulas while thinking about life?',
 ]
-
-const generateId = () => Math.random().toString(36).substring(7)
 
 export default function JournalEditor ({ onSave }: JournalEditorProps) {
 	const [selectedMood, setSelectedMood] = useState<MoodType>('calm')

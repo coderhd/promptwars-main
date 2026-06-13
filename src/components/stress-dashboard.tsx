@@ -10,7 +10,7 @@ import {
 	Timer,
 	AlertCircle,
 } from 'lucide-react'
-import { JournalEntry, MoodType, UserProfile } from '../types'
+import { JournalEntry, MoodType, UserProfile, MOODS } from '../types'
 
 interface StressDashboardProps {
 	entries: JournalEntry[]
@@ -40,41 +40,13 @@ export default function StressDashboard ({
 	}
 
 	const getMoodIcon = (mood: MoodType) => {
-		switch (mood) {
-			case 'joyful':
-				return '😊'
-			case 'calm':
-				return '😌'
-			case 'anxious':
-				return '😰'
-			case 'tired':
-				return '🥱'
-			case 'stressed':
-				return '🤯'
-			case 'burnout':
-				return '🚨'
-			default:
-				return '😶'
-		}
+		const found = MOODS.find((m) => m.type === mood)
+		return found ? found.emoji : '😶'
 	}
 
 	const getMoodLabel = (mood: MoodType) => {
-		switch (mood) {
-			case 'joyful':
-				return 'Joyful'
-			case 'calm':
-				return 'Calm'
-			case 'anxious':
-				return 'Anxious'
-			case 'tired':
-				return 'Tired'
-			case 'stressed':
-				return 'Stressed'
-			case 'burnout':
-				return 'Burned Out'
-			default:
-				return 'Neutral'
-		}
+		const found = MOODS.find((m) => m.type === mood)
+		return found ? found.label : 'Neutral'
 	}
 
 	const getBurnoutLabel = (risk?: 'Low' | 'Moderate' | 'High') => {

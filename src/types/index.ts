@@ -48,3 +48,14 @@ export interface UserProfile {
 		| 'Other'
 	studyHoursPerDay: number
 }
+
+export const MOODS: { type: MoodType; emoji: string; label: string }[] = [
+	{ type: 'joyful', emoji: '😊', label: 'Joyful' },
+	{ type: 'calm', emoji: '😌', label: 'Calm' },
+	{ type: 'anxious', emoji: '😰', label: 'Anxious' },
+	{ type: 'tired', emoji: '🥱', label: 'Tired' },
+	{ type: 'stressed', emoji: '🤯', label: 'Stressed' },
+	{ type: 'burnout', emoji: '🚨', label: 'Burnout' },
+]
+
+export const generateId = () => Math.random().toString(36).substring(7)

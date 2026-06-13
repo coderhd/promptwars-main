@@ -7,7 +7,12 @@ import JournalEditor from '../components/journal-editor'
 import ChatCompanion from '../components/chat-companion'
 import BreathingWidget from '../components/breathing-widget'
 import FocusTimer from '../components/focus-timer'
-import type { UserProfile, JournalEntry, ChatMessage } from '../types'
+import {
+	UserProfile,
+	JournalEntry,
+	ChatMessage,
+	generateId,
+} from '../types'
 import {
 	getUserProfile,
 	saveUserProfile,
@@ -16,8 +21,6 @@ import {
 	getChatMessages,
 	saveChatMessages,
 } from '../lib/storage'
-
-const generateId = () => Math.random().toString(36).substring(7)
 
 export default function Home () {
 	const [currentTab, setCurrentTab] = useState('dashboard')
